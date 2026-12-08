@@ -470,3 +470,7 @@ end)
 exports('deleteOverride', function(id)
     return deleteOverrideInternal(id)
 end)
+
+if Config.VersionCheck ~= false and lib and lib.versionCheck then
+    lib.versionCheck('JustBlueDolphin/blue_peds')
+end

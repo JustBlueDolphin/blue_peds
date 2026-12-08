@@ -6,6 +6,9 @@ Config = {
     -- On Blue Box, blue_admin grants 'group.admin' to online admins.
     AdminAce = 'group.admin',
 
+    -- Check GitHub Releases on server startup via ox_lib's lib.versionCheck.
+    VersionCheck = true,
+
     -- Default streaming distance (meters) for world-placed peds and registerPoint().
     DefaultDistance = 50.0,
 
