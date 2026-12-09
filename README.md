@@ -145,3 +145,7 @@ end)
 
 ### Server Exports
 `isReady()`, `getPreset(id)`, `getPresets()`, `getWorldPeds()`, `getOverrides()`, `savePreset(payload, updatedBy?)`, `deletePreset(id, force?)`, `saveWorldPed(payload, updatedBy?)`, `deleteWorldPed(id)`, `saveOverride(payload, updatedBy?)`, `deleteOverride(id)`
+
+## License
+
+Source-Available No-Resale License — free to use on any FiveM server, modify, and share for free with attribution; **no reselling, paywalling, or paid re-distribution** (including Tebex / Cfx.re Asset Escrow). See [LICENSE](LICENSE).
