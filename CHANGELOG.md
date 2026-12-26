@@ -2,6 +2,18 @@
 
 All notable changes to `blue_peds` are documented in this file.
 
+## 0.1.1 (2026-12-26)
+
+Repairs only: no new settings and no database changes.
+
+- **Customize** in `/peds` no longer turns into a blank page that keeps the mouse. The `illenium-appearance` editor now gets its clothing and prop lists and shows its exit button.
+- An animation that does not exist no longer stops every placed ped from appearing. The ped just stands there, and `/peds` tells you when you save it.
+- `onSpawn`, `onDespawn`, `ox_target` functions in `registerPoint` and the callback of `openCustomizer` now work from other resources.
+- A ped whose point was removed or edited while it was spawning no longer stays behind.
+- Script Overrides are only scanned for near an enabled rule, and a new ped is no longer skipped because it reuses the handle of a deleted one.
+- Force-deleting a preset removes all its placed peds and override rules from the database.
+- New tests: `tests/client_test.lua`.
+
 ## 0.1.0 (2026-12-06)
 
 - Initial public release of `blue_peds`:
