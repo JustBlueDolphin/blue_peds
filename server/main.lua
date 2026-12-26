@@ -246,16 +246,16 @@ local function deletePresetInternal(rawId, force)
     end
 
     if force then
+        MySQL.query.await('DELETE FROM blue_peds_world WHERE preset_id = ?', { id })
+        MySQL.query.await('DELETE FROM blue_peds_overrides WHERE preset_id = ?', { id })
         for wpId, wp in pairs(worldPeds) do
             if wp.presetId == id then
-                MySQL.query.await('DELETE FROM blue_peds_world WHERE id = ?', { wpId })
                 worldPeds[wpId] = nil
                 TriggerClientEvent('blue_peds:client:worldPedDeleted', -1, wpId)
             end
         end
         for ovId, ov in pairs(overrides) do
             if ov.presetId == id then
-                MySQL.query.await('DELETE FROM blue_peds_overrides WHERE id = ?', { ovId })
                 overrides[ovId] = nil
                 TriggerClientEvent('blue_peds:client:overrideDeleted', -1, ovId)
             end

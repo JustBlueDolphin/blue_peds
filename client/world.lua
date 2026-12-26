@@ -59,6 +59,11 @@ function BluePeds.syncWorldPed(id)
         }, GetCurrentResourceName())
 
         if not ped then return end
+        -- The world ped was edited or deleted while it spawned: this entry is gone, so drop the ped.
+        if worldHandles[id] ~= entry then
+            BluePeds.despawnPed(ped)
+            return
+        end
         entry.ped = ped
         TriggerEvent('blue_peds:client:worldPedSpawned', id, ped, BluePedsLogic.deepCopy(latest))
     end
@@ -98,7 +103,28 @@ local function hasEnabledOverrides()
     return false
 end
 
+-- Rules have radii of at most 50 m, so nothing can match farther than this from the player.
+local OVERRIDE_SCAN_RANGE = 450.0
+
 local function scanOverridesOnce()
+    -- Prune first, so a recycled handle near a rule is never mistaken for an already-dressed ped.
+    for ped in pairs(overrideApplied) do
+        if not DoesEntityExist(ped) then
+            overrideApplied[ped] = nil
+        end
+    end
+
+    local myCoords = GetEntityCoords(cache.ped)
+    local near = false
+    for _, rule in pairs(BluePeds.overrides) do
+        local c = rule.coords
+        if rule.enabled ~= false and c and #(myCoords - vec3(c.x, c.y, c.z)) < OVERRIDE_SCAN_RANGE then
+            near = true
+            break
+        end
+    end
+    if not near then return end
+
     local pool = GetGamePool('CPed')
     for i = 1, #pool do
         local ped = pool[i]
@@ -116,13 +142,6 @@ local function scanOverridesOnce()
                     end
                 end
             end
-        end
-    end
-
-    -- Prune deleted ped handles from cache
-    for ped in pairs(overrideApplied) do
-        if not DoesEntityExist(ped) then
-            overrideApplied[ped] = nil
         end
     end
 end
