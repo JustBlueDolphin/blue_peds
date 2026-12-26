@@ -5,7 +5,7 @@ lua54 'yes'
 name 'blue_peds'
 author 'JustBlueDolphin'
 description 'Customisable MP male & female ped presets, script exports, world ped placer, and third-party ped auto-overrides'
-version '0.1.0'
+version '0.1.1'
 
 shared_scripts {
     '@ox_lib/init.lua',

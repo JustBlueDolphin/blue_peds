@@ -63,14 +63,18 @@ function BluePeds.applyBehavior(ped, opts)
     end
 
     if type(opts.anim) == 'table' and type(opts.anim.dict) == 'string' and opts.anim.dict ~= '' and type(opts.anim.name) == 'string' and opts.anim.name ~= '' then
-        lib.requestAnimDict(opts.anim.dict, 5000)
+        -- ox_lib raises an error for a dict that does not exist, which would end the loop behind every placed ped.
+        pcall(lib.requestAnimDict, opts.anim.dict, 5000)
         if HasAnimDictLoaded(opts.anim.dict) then
             TaskPlayAnim(ped, opts.anim.dict, opts.anim.name, 8.0, -8.0, -1, tonumber(opts.anim.flag) or 1, 0.0, false, false, false)
+            -- The running task keeps its own reference, so the anim keeps playing.
+            RemoveAnimDict(opts.anim.dict)
         end
     elseif type(opts.animDict) == 'string' and opts.animDict ~= '' and type(opts.animName) == 'string' and opts.animName ~= '' then
-        lib.requestAnimDict(opts.animDict, 5000)
+        pcall(lib.requestAnimDict, opts.animDict, 5000)
         if HasAnimDictLoaded(opts.animDict) then
             TaskPlayAnim(ped, opts.animDict, opts.animName, 8.0, -8.0, -1, tonumber(opts.animFlag) or 1, 0.0, false, false, false)
+            RemoveAnimDict(opts.animDict)
         end
     elseif type(opts.scenario) == 'string' and opts.scenario ~= '' then
         TaskStartScenarioInPlace(ped, opts.scenario, 0, true)
@@ -132,7 +136,7 @@ function BluePeds.spawnPed(presetId, coords, opts, explicitOwner)
     local z = opts.minusOne and (c.z - 1.0) or c.z
     local modelHash = joaat(preset.model)
 
-    if not lib.requestModel(modelHash, 5000) then
+    if not pcall(lib.requestModel, modelHash, 5000) then
         print(('[blue_peds] spawnPed(%s): failed to load model %s'):format(preset.id, preset.model))
         return nil
     end
@@ -216,12 +220,15 @@ function BluePeds.registerPoint(opts, explicitOwner)
 
     function pt:onEnter()
         if entry.ped and DoesEntityExist(entry.ped) then return end
-        local spawnOpts = BluePedsLogic.deepCopy(opts)
-        spawnOpts.heading = opts.heading or coords.w
-        local ped = BluePeds.spawnPed(entry.presetId, coords, spawnOpts, owner)
+        local ped = BluePeds.spawnPed(entry.presetId, coords, opts, owner)
         if not ped then return end
+        -- The point was removed while the ped spawned.
+        if trackedPoints[handleId] ~= entry then
+            BluePeds.despawnPed(ped)
+            return
+        end
         entry.ped = ped
-        if type(opts.onSpawn) == 'function' then
+        if opts.onSpawn then -- a function from another resource is a callable table, not a 'function'
             pcall(opts.onSpawn, ped)
         end
     end
@@ -230,7 +237,7 @@ function BluePeds.registerPoint(opts, explicitOwner)
         if not entry.ped then return end
         local ped = entry.ped
         entry.ped = nil
-        if type(opts.onDespawn) == 'function' then
+        if opts.onDespawn then
             pcall(opts.onDespawn, ped)
         end
         BluePeds.despawnPed(ped)
@@ -249,7 +256,7 @@ function BluePeds.removePoint(handleId)
     if entry.ped then
         local ped = entry.ped
         entry.ped = nil
-        if type(entry.opts.onDespawn) == 'function' then
+        if entry.opts.onDespawn then
             pcall(entry.opts.onDespawn, ped)
         end
         BluePeds.despawnPed(ped)

@@ -114,9 +114,12 @@ function BluePedsCustomizer.open(preset, onComplete)
         faceFeatures = true,
         headOverlays = true,
         components = true,
+        -- The editor page reads both lists while drawing: without them it goes blank and keeps the mouse.
+        componentConfig = { masks = true, upperBody = true, lowerBody = true, bags = true, shoes = true, scarfAndChains = true, bodyArmor = true, shirts = true, decals = true, jackets = true },
         props = true,
+        propConfig = { hats = true, glasses = true, ear = true, watches = true, bracelets = true },
         tattoos = true,
-        allowExit = true,
+        enableExit = true,
     }
 
     local okOpen, errOpen = pcall(function()
@@ -160,7 +163,7 @@ function BluePedsCustomizer.open(preset, onComplete)
                 restoreAdmin(session)
                 activeSession = nil
 
-                if type(onComplete) == 'function' then
+                if onComplete then
                     pcall(onComplete, saved, savedPreset)
                 end
             end)

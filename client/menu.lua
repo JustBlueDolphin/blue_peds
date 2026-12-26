@@ -585,7 +585,10 @@ openWorldPedActions = function(worldId)
                     blockEvents = wp.blockEvents ~= false,
                     enabled = input[9],
                 })
-                if res and res.ok then
+                local dict = res and res.ok and res.worldPed.animDict or ''
+                if dict ~= '' and not DoesAnimDictExist(dict) then
+                    lib.notify({ title = 'Blue Peds', description = ('Saved, but animation "%s" does not exist: the ped just stands.'):format(dict), type = 'error' })
+                elseif res and res.ok then
                     lib.notify({ title = 'Blue Peds', description = 'Updated world ped.', type = 'success' })
                 else
                     lib.notify({ title = 'Blue Peds', description = (res and res.error) or 'Update failed.', type = 'error' })
